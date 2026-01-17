@@ -1,0 +1,35 @@
+{
+    "name": "bangladesh-geocode",
+    "version": "1.0.0",
+    "description": "Complete administrative geographic hierarchy of Bangladesh - 8 Divisions, 64 Districts, 649 Upazilas, 5160 Unions",
+    "main": "api/bd-geocode.js",
+    "scripts": {
+        "serve": "npx http-server -p 8080",
+        "test": "node test.js"
+    },
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/EhsanulHaqueSiam/Bangladesh-Geocode.git"
+    },
+    "keywords": [
+        "bangladesh",
+        "geocode",
+        "administrative",
+        "divisions",
+        "districts",
+        "upazilas",
+        "unions",
+        "geography",
+        "bd",
+        "geo",
+        "location",
+        "address"
+    ],
+    "author": "Ehsanul Haque Siam",
+    "license": "MIT",
+    "bugs": {
+        "url": "https://github.com/EhsanulHaqueSiam/Bangladesh-Geocode/issues"
+    },
+    "homepage": "https://ehsanulhaquesiam.github.io/Bangladesh-Geocode",
+    "lastUpdated": "2025-01-18"
+}

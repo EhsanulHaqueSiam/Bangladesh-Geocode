@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bangladesh Geocode - Interactive Demo</title>
+    <style>
+        :root {
+            --primary: #006a4e;
+            --secondary: #f42a41;
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .subtitle {
+            color: var(--muted);
+            margin-top: 0.5rem;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .stat-card {
+            background: var(--surface);
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            color: var(--muted);
+            font-size: 0.9rem;
+        }
+        
+        .demo-section {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 2rem 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+        
+        .cascading-select {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        label {
+            display: block;
+            color: var(--muted);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        select {
+            width: 100%;
+            padding: 0.75rem;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        input[type="text"] {
+            flex: 1;
+            padding: 0.75rem;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        
+        .results {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: 8px;
+            min-height: 100px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .result-item {
+            padding: 0.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-type {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            background: var(--primary);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--muted);
+        }
+        
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🇧🇩 Bangladesh Geocode</h1>
+            <p class="subtitle">Complete Administrative Geographic Hierarchy</p>
+        </header>
+        
+        <div class="stats" id="stats">
+            <div class="stat-card">
+                <div class="stat-number" id="div-count">-</div>
+                <div class="stat-label">Divisions</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="dist-count">-</div>
+                <div class="stat-label">Districts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="upz-count">-</div>
+                <div class="stat-label">Upazilas</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="union-count">-</div>
+                <div class="stat-label">Unions</div>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>📍 Location Selector</h2>
+            <div class="cascading-select">
+                <div>
+                    <label>Division</label>
+                    <select id="division-select">
+                        <option value="">Select Division</option>
+                    </select>
+                </div>
+                <div>
+                    <label>District</label>
+                    <select id="district-select" disabled>
+                        <option value="">Select District</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Upazila</label>
+                    <select id="upazila-select" disabled>
+                        <option value="">Select Upazila</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>🔍 Search</h2>
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="Search for any location...">
+            </div>
+            <div class="results" id="search-results">
+                <p style="color: var(--muted); text-align: center;">Start typing to search...</p>
+            </div>
+        </div>
+        
+        <footer class="footer">
+            <p>Data source: <a href="https://data.humdata.org/dataset/cod-ab-bgd" target="_blank">UN OCHA</a></p>
+            <p><a href="https://github.com/EhsanulHaqueSiam/bangladesh-geocode" target="_blank">GitHub Repository</a></p>
+        </footer>
+    </div>
+
+    <script src="api/bd-geocode.js"></script>
+    <script>
+        // Initialize
+        async function init() {
+            await BDGeocode.load('.');
+            
+            // Update stats
+            document.getElementById('div-count').textContent = BDGeocode.getDivisions().length;
+            document.getElementById('dist-count').textContent = BDGeocode.getAllDistricts().length;
+            document.getElementById('upz-count').textContent = BDGeocode.getAllUpazilas().length;
+            document.getElementById('union-count').textContent = BDGeocode.getData().metadata.statistics.total_unions;
+            
+            // Populate divisions
+            const divSelect = document.getElementById('division-select');
+            BDGeocode.getDivisions().forEach(div => {
+                const option = document.createElement('option');
+                option.value = div;
+                option.textContent = div;
+                divSelect.appendChild(option);
+            });
+            
+            // Event listeners
+            divSelect.addEventListener('change', (e) => {
+                const distSelect = document.getElementById('district-select');
+                const upzSelect = document.getElementById('upazila-select');
+                
+                distSelect.innerHTML = '<option value="">Select District</option>';
+                upzSelect.innerHTML = '<option value="">Select Upazila</option>';
+                upzSelect.disabled = true;
+                
+                if (e.target.value) {
+                    distSelect.disabled = false;
+                    BDGeocode.getDistricts(e.target.value).forEach(dist => {
+                        const option = document.createElement('option');
+                        option.value = dist;
+                        option.textContent = dist;
+                        distSelect.appendChild(option);
+                    });
+                } else {
+                    distSelect.disabled = true;
+                }
+            });
+            
+            document.getElementById('district-select').addEventListener('change', (e) => {
+                const upzSelect = document.getElementById('upazila-select');
+                upzSelect.innerHTML = '<option value="">Select Upazila</option>';
+                
+                if (e.target.value) {
+                    upzSelect.disabled = false;
+                    BDGeocode.getUpazilas(e.target.value).forEach(upz => {
+                        const option = document.createElement('option');
+                        option.value = upz;
+                        option.textContent = upz;
+                        upzSelect.appendChild(option);
+                    });
+                } else {
+                    upzSelect.disabled = true;
+                }
+            });
+            
+            // Search
+            document.getElementById('search-input').addEventListener('input', (e) => {
+                const results = BDGeocode.search(e.target.value);
+                const container = document.getElementById('search-results');
+                
+                if (results.length === 0) {
+                    container.innerHTML = '<p style="color: var(--muted); text-align: center;">No results found</p>';
+                    return;
+                }
+                
+                container.innerHTML = results.map(r => `
+                    <div class="result-item">
+                        <span>${r.name}${r.division ? ' - ' + r.division : ''}</span>
+                        <span class="result-type">${r.type}</span>
+                    </div>
+                `).join('');
+            });
+        }
+        
+        init();
+    </script>
+</body>
+</html>
