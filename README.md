@@ -18,132 +18,126 @@ Complete administrative geographic hierarchy of Bangladesh. **Get any location i
 | Upazilas | 649 |
 | Unions | 5,160 |
 
+## 📁 Available Formats
+
+| Format | Files | Best For |
+|--------|-------|----------|
+| **JSON** | `bd-geocode.json`, `bd-lookup.json` | Web apps, APIs, JavaScript |
+| **CSV** | `divisions.csv`, `districts.csv`, `upazilas.csv`, `unions.csv` | Data analysis, Excel, R, Python |
+| **SQL** | `schema.sql` | Databases, backend apps |
+| **JavaScript** | `bd-geocode.js` | Browser apps, Node.js |
+| **Python** | `bd_geocode.py` | Data science, ML, scripts |
+| **TypeScript** | `bd-geocode.d.ts` | Type-safe development |
+
 ## 🚀 Quick Start
 
-### Option 1: Direct JSON (Recommended)
+### For Developers (JavaScript)
 
 ```javascript
-// Fetch from GitHub
-const response = await fetch('https://raw.githubusercontent.com/EhsanulHaqueSiam/Bangladesh-Geocode/main/data/bd-geocode.json');
-const data = await response.json();
-
-// Get all divisions
-console.log(Object.keys(data.divisions)); 
-// → ['Barishal', 'Chattogram', 'Dhaka', 'Khulna', 'Mymensingh', 'Rajshahi', 'Rangpur', 'Sylhet']
-
-// Get districts in Dhaka
-console.log(Object.keys(data.divisions.Dhaka.districts));
-// → ['Dhaka', 'Faridpur', 'Gazipur', ...]
+// Fetch directly
+const data = await fetch('https://raw.githubusercontent.com/EhsanulHaqueSiam/Bangladesh-Geocode/main/data/bd-geocode.json').then(r => r.json());
+console.log(Object.keys(data.divisions)); // ['Barishal', 'Chattogram', 'Dhaka', ...]
 ```
 
-### Option 2: CDN (Browser)
+### For Data Scientists (Python/Pandas)
+
+```python
+import pandas as pd
+
+# Load any CSV
+divisions = pd.read_csv('https://raw.githubusercontent.com/EhsanulHaqueSiam/Bangladesh-Geocode/main/data/divisions.csv')
+districts = pd.read_csv('https://raw.githubusercontent.com/EhsanulHaqueSiam/Bangladesh-Geocode/main/data/districts.csv')
+upazilas = pd.read_csv('https://raw.githubusercontent.com/EhsanulHaqueSiam/Bangladesh-Geocode/main/data/upazilas.csv')
+unions = pd.read_csv('https://raw.githubusercontent.com/EhsanulHaqueSiam/Bangladesh-Geocode/main/data/unions.csv')
+
+print(districts.head())
+```
+
+### For LLM/AI Applications
+
+```python
+import json
+import urllib.request
+
+# Get complete hierarchy for RAG/context
+url = 'https://raw.githubusercontent.com/EhsanulHaqueSiam/Bangladesh-Geocode/main/data/bd-geocode.json'
+geo_data = json.loads(urllib.request.urlopen(url).read())
+
+# Use in prompts
+divisions = list(geo_data['divisions'].keys())
+# → "Valid divisions in Bangladesh: Barishal, Chattogram, Dhaka, Khulna, Mymensingh, Rajshahi, Rangpur, Sylhet"
+```
+
+### For Database (SQL)
+
+```sql
+-- Import schema
+\i schema.sql
+
+-- Query examples
+SELECT d.name as district, div.name as division 
+FROM districts d 
+JOIN divisions div ON d.division_id = div.id;
+```
+
+### CDN (Browser)
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/EhsanulHaqueSiam/Bangladesh-Geocode/api/bd-geocode.js"></script>
 <script>
   BDGeocode.load('https://raw.githubusercontent.com/EhsanulHaqueSiam/Bangladesh-Geocode/main').then(() => {
     console.log(BDGeocode.getDivisions());
-    console.log(BDGeocode.getDistricts('Dhaka'));
   });
 </script>
 ```
 
-### Option 3: NPM
+## 📂 File Structure
 
-```bash
-npm install bangladesh-geocode
 ```
+data/
+├── bd-geocode.json      # Complete hierarchy (777KB)
+├── bd-lookup.json       # Quick lookups (170KB)
+├── divisions.json       # Just divisions
+├── districts.json       # Districts with divisions
+├── divisions.csv        # CSV: 8 divisions
+├── districts.csv        # CSV: 64 districts
+├── upazilas.csv         # CSV: 649 upazilas
+├── unions.csv           # CSV: 5,160 unions
+├── bd-geocode-flat.csv  # CSV: Complete flat table
+└── schema.sql           # SQL schema + data
 
-```javascript
-const BDGeocode = require('bangladesh-geocode');
-console.log(BDGeocode.getDivisions());
+api/
+├── bd-geocode.js        # JavaScript API
+└── bd-geocode.d.ts      # TypeScript definitions
+
+python/
+└── bd_geocode.py        # Python API
 ```
-
-### Option 4: Python
-
-```python
-import json
-import urllib.request
-
-url = 'https://raw.githubusercontent.com/EhsanulHaqueSiam/Bangladesh-Geocode/main/data/bd-geocode.json'
-data = json.loads(urllib.request.urlopen(url).read())
-
-print(list(data['divisions'].keys()))
-```
-
-## 📁 Data Files
-
-| File | Description | Size |
-|------|-------------|------|
-| [`data/bd-geocode.json`](data/bd-geocode.json) | Complete hierarchy | 777KB |
-| [`data/bd-lookup.json`](data/bd-lookup.json) | Quick lookups | 170KB |
-| [`data/divisions.json`](data/divisions.json) | Just divisions | 110B |
-| [`data/districts.json`](data/districts.json) | Districts with divisions | 4KB |
 
 ## 🔍 JavaScript API
 
 ```javascript
-// Load API
-await BDGeocode.load('https://raw.githubusercontent.com/EhsanulHaqueSiam/Bangladesh-Geocode/main');
-
-// Get divisions
-BDGeocode.getDivisions()
-// → ['Barishal', 'Chattogram', 'Dhaka', ...]
-
-// Get districts in a division
-BDGeocode.getDistricts('Dhaka')
-// → ['Dhaka', 'Faridpur', 'Gazipur', ...]
-
-// Get upazilas in a district
-BDGeocode.getUpazilas('Gazipur')
-// → ['Gazipur Sadar', 'Kaliakair', 'Kaliganj', ...]
-
-// Get unions
-BDGeocode.getUnions('Dhaka', 'Gazipur', 'Gazipur Sadar')
-// → ['Baria', 'Basan', ...]
-
-// Find division for a district
-BDGeocode.getDivisionByDistrict('Gazipur')
-// → 'Dhaka'
-
-// Validate location (auto-corrects errors)
-BDGeocode.validate('Chittagong', 'Comilla')
-// → { valid: true, division: 'Chattogram', district: 'Cumilla', corrected: true }
-
-// Search
-BDGeocode.search('Dhaka')
-// → [{ type: 'division', name: 'Dhaka' }, { type: 'district', name: 'Dhaka', division: 'Dhaka' }, ...]
+BDGeocode.getDivisions()           // Get all 8 divisions
+BDGeocode.getDistricts('Dhaka')    // Get districts in Dhaka
+BDGeocode.getUpazilas('Gazipur')   // Get upazilas in Gazipur
+BDGeocode.validate('Chittagong', 'Comilla')  // Auto-correct to Chattogram, Cumilla
+BDGeocode.search('Dhaka')          // Search any location
 ```
 
 ## 📍 Data Structure
 
 ```json
 {
-  "metadata": {
-    "source": "UN OCHA - Humanitarian Data Exchange",
-    "url": "https://data.humdata.org/dataset/cod-ab-bgd",
-    "last_updated": "2025-01-18"
-  },
-  "country": {
-    "name": "Bangladesh",
-    "iso2": "BD",
-    "iso3": "BDG",
-    "capital": "Dhaka"
-  },
   "divisions": {
     "Dhaka": {
       "pcode": "BD30",
-      "capital": "Dhaka",
       "districts": {
         "Gazipur": {
           "pcode": "BD3033",
-          "capital": "Gazipur",
           "upazilas": {
             "Gazipur Sadar": {
               "pcode": "BD30330030",
-              "unions": [
-                { "name": "Baria", "pcode": "BD30333025" }
-              ]
+              "unions": [{"name": "Baria", "pcode": "BD30333025"}]
             }
           }
         }
@@ -156,30 +150,17 @@ BDGeocode.search('Dhaka')
 ## 🗺️ Administrative Hierarchy
 
 ```
-Bangladesh (Country)
+Bangladesh
 ├── 8 Divisions
-│   ├── 64 Districts
-│   │   ├── 649 Upazilas (507 standard + 142 city corporation)
-│   │   │   └── 5,160 Unions
+│   └── 64 Districts
+│       └── 649 Upazilas
+│           └── 5,160 Unions
 ```
 
-## 🔗 Live Demo
+## 🔗 Links
 
-Visit: [https://ehsanulhaquesiam.github.io/Bangladesh-Geocode/](https://ehsanulhaquesiam.github.io/Bangladesh-Geocode/)
-
-## 📜 Data Source
-
-- **Provider:** [UN OCHA Humanitarian Data Exchange](https://data.humdata.org/dataset/cod-ab-bgd)
-- **Dataset:** Bangladesh - Subnational Administrative Boundaries
-- **Last Updated:** June 2025
-- **License:** [CC BY-IGO](https://creativecommons.org/licenses/by/3.0/igo/)
-
-## 🤝 Contributing
-
-Contributions welcome! Feel free to:
-- Report issues
-- Submit pull requests
-- Suggest improvements
+- **Live Demo:** [https://ehsanulhaquesiam.github.io/Bangladesh-Geocode/](https://ehsanulhaquesiam.github.io/Bangladesh-Geocode/)
+- **Data Source:** [UN OCHA](https://data.humdata.org/dataset/cod-ab-bgd)
 
 ## 📄 License
 

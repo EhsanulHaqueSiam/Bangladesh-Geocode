@@ -1,0 +1,56 @@
+name: Validate Data
+
+on:
+  push:
+    paths:
+      - 'data/**'
+  pull_request:
+    paths:
+      - 'data/**'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          
+      - name: Validate JSON
+        run: |
+          echo "Validating JSON files..."
+          python -c "import json; json.load(open('data/bd-geocode.json'))" && echo "✓ bd-geocode.json valid"
+          python -c "import json; json.load(open('data/bd-lookup.json'))" && echo "✓ bd-lookup.json valid"
+          python -c "import json; json.load(open('data/divisions.json'))" && echo "✓ divisions.json valid"
+          python -c "import json; json.load(open('data/districts.json'))" && echo "✓ districts.json valid"
+          
+      - name: Validate CSV
+        run: |
+          echo "Validating CSV files..."
+          python -c "import csv; list(csv.reader(open('data/divisions.csv')))" && echo "✓ divisions.csv valid"
+          python -c "import csv; list(csv.reader(open('data/districts.csv')))" && echo "✓ districts.csv valid"
+          
+      - name: Check data integrity
+        run: |
+          python << 'EOF'
+          import json
+          with open('data/bd-geocode.json') as f:
+              data = json.load(f)
+          
+          divisions = len(data['divisions'])
+          districts = sum(len(d['districts']) for d in data['divisions'].values())
+          upazilas = sum(len(di['upazilas']) for d in data['divisions'].values() for di in d['districts'].values())
+          unions = sum(len(u.get('unions', [])) for d in data['divisions'].values() for di in d['districts'].values() for u in di['upazilas'].values())
+          
+          print(f"✓ Divisions: {divisions}")
+          print(f"✓ Districts: {districts}")
+          print(f"✓ Upazilas: {upazilas}")
+          print(f"✓ Unions: {unions}")
+          
+          assert divisions == 8, f"Expected 8 divisions, got {divisions}"
+          assert districts == 64, f"Expected 64 districts, got {districts}"
+          print("✓ All validations passed!")
+          EOF
